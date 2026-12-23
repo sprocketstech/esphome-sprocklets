@@ -1,0 +1,46 @@
+# C-ESP-H2 on Thread. Needs a Thread border router on the network.
+esphome:
+  name: esp-h2-thread-example
+
+esp32:
+  variant: esp32h2
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  hardware_uart: USB_SERIAL_JTAG
+
+external_components:
+  - source: components
+
+network:
+  enable_ipv6: true
+
+openthread:
+  # Replace with the active dataset of your Thread network
+  tlv: !secret thread_tlv
+
+api:
+
+ota:
+  - platform: esphome
+
+sprocklet:
+  id: mainboard
+  fault:
+    name: "Sprocklet fault"
+  unstable:
+    name: "Sprocklet unstable"
+  resets_last_hour:
+    name: "Sprocklet resets"
+  fault_detail:
+    name: "Sprocklet fault detail"
+
+sprocklet_ledws:
+  - id: l1
+    name: "Test Light"
+    position: 0
+    controller_id: mainboard
+    num_leds: 8

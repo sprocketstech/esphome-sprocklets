@@ -1,0 +1,54 @@
+esphome:
+  name: gpio-example
+
+esp8266:
+  board: d1_mini
+
+logger:
+
+external_components:
+  - source: components
+
+sprocklet:
+  id: mainboard
+
+# G-GPIO-01: two 3.3 V pins (not 5 V tolerant). Give each pin exactly one of input, output, analog or pwm;
+# pwm is for io1 only. A pin that isn't listed stays off.
+sprocklet_gpio:
+  - id: io_a
+    position: 0
+    controller_id: mainboard
+    # A dimmable LED
+    io1:
+      pwm:
+        id: lamp_output
+    # A button between IO2 and GND
+    io2:
+      input:
+        name: "Button"
+        pullup: true   # the default
+        filters:
+          - invert:    # closed to GND = on
+  - id: io_b
+    position: 1
+    controller_id: mainboard
+    # The gate input of a MOSFET module
+    io1:
+      output:
+        id: fan_output
+    # A potentiometer between +3V3 and GND
+    io2:
+      analog:
+        name: "Potentiometer"
+        filters:
+          - delta: 0.02   # it is read twice a second; report real changes only
+
+light:
+  - platform: monochromatic
+    name: "Lamp"
+    output: lamp_output
+
+switch:
+  - platform: output
+    name: "Fan"
+    output: fan_output

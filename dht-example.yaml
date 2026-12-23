@@ -1,0 +1,24 @@
+esphome:
+  name: dht-example
+
+esp8266:
+  board: d1_mini
+
+logger:
+
+external_components:
+  - source: components
+
+sprocklet:
+  id: mainboard
+
+# G-DHT-01: a DHT22 or DHT11, soldered in or as a 3-pin module on the header
+sprocklet_dht:
+  - position: 0
+    controller_id: mainboard
+    model: DHT22      # or DHT11; must match the sensor
+    interval: 30s     # 2 s to 255 s, default 10 s
+    temperature:
+      name: "Temperature"
+    humidity:
+      name: "Humidity"

@@ -1,0 +1,67 @@
+# C-ESP-H2: an ESP32-H2 has no Wi-Fi. Use one of the networks ESPHome supports on it:
+#   zigbee:      joins a Zigbee network (ZHA, Zigbee2MQTT), as below. ESPHome doesn't expose lights over
+#                Zigbee yet (2026.12), so this example adds a switch and a brightness number that control
+#                the light. Text sensors (fault_detail) aren't exposed either.
+#   openthread:  everything works as over Wi-Fi, effects and colours included, with api:. Needs a Thread
+#                border router. See esp-h2-thread-example.yaml.
+esphome:
+  name: esp-h2-example
+
+esp32:
+  variant: esp32h2
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  hardware_uart: USB_SERIAL_JTAG
+
+external_components:
+  - source: components
+
+zigbee:
+  # The controller is always powered, so let it pass messages on for other devices
+  router: true
+
+sprocklet:
+  id: mainboard
+  fault:
+    name: "Sprocklet fault"
+  unstable:
+    name: "Sprocklet unstable"
+  resets_last_hour:
+    name: "Sprocklet resets"
+
+sprocklet_led5v:
+  - id: l1
+    name: "Test Light"
+    position: 0
+    controller_id: mainboard
+    switch:
+      name: "Test Light Switch"
+      type: momentary
+
+switch:
+  - platform: template
+    name: "Test Light Power"
+    cluster: on_off
+    lambda: return id(l1).remote_values.is_on();
+    turn_on_action:
+      - light.turn_on: l1
+    turn_off_action:
+      - light.turn_off: l1
+
+number:
+  - platform: template
+    name: "Test Light Brightness"
+    unit_of_measurement: "%"
+    min_value: 1
+    max_value: 100
+    step: 1
+    update_interval: 1s
+    lambda: return id(l1).remote_values.get_brightness() * 100.0f;
+    set_action:
+      - light.turn_on:
+          id: l1
+          brightness: !lambda return x / 100.0f;

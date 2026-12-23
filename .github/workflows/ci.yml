@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  # The sprocklets branch or tag these components are made for.
+  # Change it to the matching release tag when releasing.
+  SPROCKLETS_REF: main
+  ESPHOME_VERSION: 2026.12.1
+
+jobs:
+  headers:
+    name: Register headers match the cog firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: esphome-sprocklets
+      - uses: actions/checkout@v4
+        with:
+          repository: sprocketstech/sprocklets
+          ref: ${{ env.SPROCKLETS_REF }}
+          path: sprocklets
+          # Only needed if that repository is private: a token that can read it
+          token: ${{ secrets.SPROCKLETS_TOKEN || github.token }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: false
+      - run: go run ./tools/sprkc/cmd/sprkc sync-host -check ../esphome-sprocklets
+        working-directory: sprocklets
+
+  chain:
+    name: Chain logic against simulated cogs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++17 -Wall -Wextra -Werror -Icomponents/sprocklet tests/chain_test.cpp components/sprocklet/Chain.cpp -o chain_test
+      - run: ./chain_test
+      - run: g++ -std=c++17 -Wall -Wextra -Werror -Icomponents/sprocklet_gpio tests/gpio_input_test.cpp -o gpio_input_test
+      - run: ./gpio_input_test
+      - run: g++ -std=c++17 -Wall -Wextra -Werror -Icomponents/sprocklet_dht tests/dht_reading_test.cpp -o dht_reading_test
+      - run: ./dht_reading_test
+
+  compile:
+    name: Compile
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        example:
+          - esp12-example
+          - led5v-example
+          - ledws-example
+          - gpio-example
+          - dht-example
+          - sensor-example
+          - esp-h2-example
+          - esp-h2-thread-example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install esphome==${{ env.ESPHOME_VERSION }}
+      # A made-up Thread network, only to compile with
+      - run: 'echo "thread_tlv: \"0e080000000000010000000300000f35060004001fffe0020811111111222222220708fdad70bfe5aa15dd051000112233445566778899aabbccddeeff030e4f70656e54687265616444656d6f010212340410445f2b5ca6f2a93a55ce570a70efeecb0c0402a0f7f8\"" > secrets.yaml'
+      - run: esphome compile ${{ matrix.example }}.yaml

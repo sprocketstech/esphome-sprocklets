@@ -1,0 +1,28 @@
+esphome:
+  name: esp12-example
+
+esp8266:
+  board: d1_mini
+
+debug:
+logger:
+  level: DEBUG
+
+external_components:
+  - source: components
+
+sprocklet:
+  id: mainboard
+  # Resets in one hour that count as unstable
+  reset_threshold: 3
+  # On while a cog is offline, is the wrong type or version, or is stuck in a reset loop
+  fault:
+    name: "Sprocklet fault"
+  # On while resets_last_hour is at reset_threshold or more
+  unstable:
+    name: "Sprocklet unstable"
+  resets_last_hour:
+    name: "Sprocklet resets"
+  # Which cog and why, or OK
+  fault_detail:
+    name: "Sprocklet fault detail"

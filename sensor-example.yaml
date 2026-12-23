@@ -1,0 +1,40 @@
+# A stock ESPHome sensor on the chain bus, plugged into a G-I2C-01
+esphome:
+  name: sensor-example
+
+esp8266:
+  board: d1_mini
+
+debug:
+logger:
+  level: DEBUG
+
+external_components:
+  - source: components
+
+# The chain is the bus. The empty list loads ESPHome's I2C support without a second bus.
+i2c: []
+
+sprocklet:
+  id: mainboard
+  # Other devices on the chain bus, so that no cog gets their address. The addresses of ESPHome components
+  # with "i2c_id: mainboard" (the bme280 below) are added by themselves: list only what ESPHome doesn't know.
+  reserved_addresses:
+    - 0x23
+  fault:
+    name: "Sprocklet fault"
+
+sprocklet_led5v:
+  - id: l1
+    name: "Test Light"
+    position: 0
+    controller_id: mainboard
+
+sensor:
+  - platform: bme280_i2c
+    i2c_id: mainboard
+    address: 0x76
+    temperature:
+      name: "Room temperature"
+    humidity:
+      name: "Room humidity"

@@ -1,0 +1,76 @@
+esphome:
+  name: led5v-example
+
+esp8266:
+  board: d1_mini
+
+debug:
+logger:
+  level: DEBUG
+
+external_components:
+  - source: components
+
+# Declare the mainboard
+sprocklet:
+  id: mainboard
+  # Resets in one hour that count as unstable
+  reset_threshold: 3
+  # On while a cog is offline, is the wrong type or version, or is stuck in a reset loop
+  fault:
+    name: "Sprocklet fault"
+  # On while resets_last_hour is at reset_threshold or more
+  unstable:
+    name: "Sprocklet unstable"
+  resets_last_hour:
+    name: "Sprocklet resets"
+  # Which cog and why, or OK
+  fault_detail:
+    name: "Sprocklet fault detail"
+
+
+# "position" is the place of the cog in the chain: 0 for the one plugged into the controller, then 1, 2, ...
+sprocklet_led5v:
+  - id: l1
+    name: "Test Light"
+    position: 0
+    controller_id: mainboard
+    effect: breathe
+    switch_action: none
+    # To expose the switch to Home assistant, set the name property on the switch as shown here, if not set the switch will be private    
+    switch:
+      name: "Test Light Switch"
+      type: momentary
+      age: 1000
+      # if click_count is configured with a name, a sensor will be present
+      # in HA with the current click count
+      click_count:
+        name: Test Light Switch Click Count
+      # if press_duration is configured with a name, a sensor will be present
+      # in HA with the current press duration of the switch
+      press_duration:
+        name: Test Light Switch Press Duration
+      on_press:
+        then:
+          - light.toggle:
+              id: l1
+      on_double_press:
+        then:
+          - light.turn_on:
+              id: l1
+              effect: candle
+      on_triple_press:
+        then:
+          - light.turn_on:
+              id: l1
+              effect: breathe
+      on_long_press:
+        then:
+          - light.turn_on:
+              id: l1
+              effect: fast blink
+      on_very_long_press:
+        then:
+          - light.turn_on:
+              id: l1
+              effect: slow blink
