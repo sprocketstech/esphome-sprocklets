@@ -37,7 +37,7 @@ the version they find, so cogs with different versions can share a chain. A vers
 | `G-GPIO-01` | 1 |
 | `G-DHT-01` | 1 |
 
-Nothing is released yet, so every cog is at version 1. Any cog with firmware from before 2026-12-17 shows as `offline` until it is flashed.
+Nothing is released yet, so every cog is at version 1.
 
 ## Other I2C devices on the chain
 
