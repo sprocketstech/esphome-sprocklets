@@ -43,6 +43,8 @@ jobs:
       - run: ./gpio_input_test
       - run: g++ -std=c++17 -Wall -Wextra -Werror -Icomponents/sprocklet_dht tests/dht_reading_test.cpp -o dht_reading_test
       - run: ./dht_reading_test
+      - run: g++ -std=c++17 -Wall -Wextra -Werror -Icomponents/sprocklet_dst tests/dst_probe_test.cpp -o dst_probe_test
+      - run: ./dst_probe_test
 
   compile:
     name: Compile
@@ -56,6 +58,7 @@ jobs:
           - ledws-example
           - gpio-example
           - dht-example
+          - dst-example
           - sensor-example
           - esp-h2-example
           - esp-h2-thread-example

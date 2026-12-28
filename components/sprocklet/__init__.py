@@ -30,7 +30,7 @@ CONF_RESETS_LAST_HOUR = 'resets_last_hour'
 CONF_FAULT_DETAIL = 'fault_detail'
 
 # Components that declare cogs, and the most cogs a chain can address (0x10 to 0x76)
-COG_COMPONENTS = ['sprocklet_led5v', 'sprocklet_ledws', 'sprocklet_gpio', 'sprocklet_dht']
+COG_COMPONENTS = ['sprocklet_led5v', 'sprocklet_ledws', 'sprocklet_gpio', 'sprocklet_dht', 'sprocklet_dst']
 MAX_COGS = 103
 
 # sprocklets_spec/protocol/i2c.md, "Address space"

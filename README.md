@@ -10,6 +10,7 @@ Needs ESPHome 2026.12.0 or later; tested with 2026.12.1.
 | `sprocklet_ledws` | `G-LED-WS` |
 | `sprocklet_gpio` | `G-GPIO-01`: each pin an input (binary sensor), analog input (sensor) or ESPHome output; PWM on `io1` |
 | `sprocklet_dht` | `G-DHT-01`: temperature and humidity from a DHT22 or DHT11. Both become unavailable when the sensor or the cog fails |
+| `sprocklet_dst` | `G-DST-01`: up to 8 DS18B20 temperature probes, by number or by ID, and buttons to forget them |
 | `sprocklet_switch` | The switch input on both LED cogs (`switch:` option) |
 
 See the `*-example.yaml` files for the options. `position` is the cog's place in the chain: 0 for the one
@@ -36,8 +37,30 @@ the version they find, so cogs with different versions can share a chain. A vers
 | `G-LED-WS` | 1 |
 | `G-GPIO-01` | 1 |
 | `G-DHT-01` | 1 |
+| `G-DST-01` | 1 |
 
 Nothing is released yet, so every cog is at version 1.
+
+## Temperature probes
+
+`G-DST-01` numbers its probes 1 to 8 in the order they are connected, and keeps the numbers when the power goes off or
+a probe is unplugged. In `dst-example.yaml`, each entry under `probes:` has either:
+
+- `number`: the probe with that number. After a replacement, the new probe takes over the name.
+- `address`: one particular probe, whatever its number. The log shows the number and ID of every probe when it is
+  found, and again each time you open the log.
+
+A probe that fails becomes unavailable after 3 bad readings in a row. The cog can't tell a replaced probe from one with
+a loose wire, so it only frees a number when you tell it to:
+
+| To | Do this |
+|----|---------|
+| Replace a probe | Unplug it, press its `forget` button, connect the new one |
+| Number all probes again | Unplug them all, press `forget_all`, connect them one at a time, at least one `interval` apart |
+
+- A probe that is still connected when it is forgotten gets a number again at the next reading.
+- In the first seconds after the cog starts, a button press waits: the cog ignores the command for 5 s. If the cog
+  goes offline before it gets the command, the command is dropped; press the button again.
 
 ## Other I2C devices on the chain
 
@@ -94,4 +117,6 @@ g++ -std=c++17 -Icomponents/sprocklet_gpio tests/gpio_input_test.cpp -o gpio_inp
 ./gpio_input_test
 g++ -std=c++17 -Icomponents/sprocklet_dht tests/dht_reading_test.cpp -o dht_reading_test
 ./dht_reading_test
+g++ -std=c++17 -Icomponents/sprocklet_dst tests/dst_probe_test.cpp -o dst_probe_test
+./dst_probe_test
 ```
