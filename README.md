@@ -11,6 +11,7 @@ Needs ESPHome 2026.12.0 or later; tested with 2026.12.1.
 | `sprocklet_gpio` | `G-GPIO-01`: each pin an input (binary sensor), analog input (sensor) or ESPHome output; PWM on `io1` |
 | `sprocklet_dht` | `G-DHT-01`: temperature and humidity from a DHT22 or DHT11. Both become unavailable when the sensor or the cog fails |
 | `sprocklet_dst` | `G-DST-01`: up to 8 DS18B20 temperature probes, by number or by ID, and buttons to forget them |
+| `sprocklet_relay` | `G-RLY-01`: two isolated relay board inputs, each a switch or a timed pulse, with optional interlock and host timeout |
 | `sprocklet_switch` | The switch input on both LED cogs (`switch:` option) |
 
 See the `*-example.yaml` files for the options. `position` is the cog's place in the chain: 0 for the one
@@ -38,6 +39,7 @@ the version they find, so cogs with different versions can share a chain. A vers
 | `G-GPIO-01` | 1 |
 | `G-DHT-01` | 1 |
 | `G-DST-01` | 1 |
+| `G-RLY-01` | 1 |
 
 Nothing is released yet, so every cog is at version 1.
 
@@ -61,6 +63,21 @@ a loose wire, so it only frees a number when you tell it to:
 - A probe that is still connected when it is forgotten gets a number again at the next reading.
 - In the first seconds after the cog starts, a button press waits: the cog ignores the command for 5 s. If the cog
   goes offline before it gets the command, the command is dropped; press the button again.
+
+## Relays
+
+`G-RLY-01` drives the inputs of a separate relay board. **Low voltage only: switching mains voltage
+with it is neither supported nor recommended.** See `relay-example.yaml`.
+
+- **Both relays go off when the controller restarts**, also for an update, because it resets every cog. Set `restore_mode:` on
+  the switch if a relay should come back on after that. The default is off.
+- After a reset of the cog alone, the controller switches the relays back to what they were. A pulse is never repeated,
+  and a pulse for a cog that is offline is dropped.
+- `interlock`: one relay at a time, with a pause in between. The cog enforces it, so an automation can't get around it.
+- `host_timeout`: the cog switches both relays off when the controller goes silent, for example because it hangs. They stay
+  off until you switch them on again.
+
+None of this replaces a limit switch, a fuse or an emergency stop.
 
 ## Other I2C devices on the chain
 

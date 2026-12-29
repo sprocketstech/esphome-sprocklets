@@ -59,6 +59,7 @@ jobs:
           - gpio-example
           - dht-example
           - dst-example
+          - relay-example
           - sensor-example
           - esp-h2-example
           - esp-h2-thread-example

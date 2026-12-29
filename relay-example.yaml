@@ -1,0 +1,41 @@
+esphome:
+  name: relay-example
+
+esp8266:
+  board: d1_mini
+
+logger:
+
+external_components:
+  - source: components
+
+sprocklet:
+  id: mainboard
+
+# G-RLY-01: two isolated outputs for the inputs of a relay board, which needs its own power supply.
+# Low voltage only: switching mains voltage is neither supported nor recommended. After a restart of the controller both relays are off.
+sprocklet_relay:
+  - position: 0
+    controller_id: mainboard
+    # Optional: switch both off if the cog hears nothing from the controller for this long, 5s to 255s
+    host_timeout: 30s
+    # Each relay is either a switch or a pulse
+    relay1:
+      switch:
+        name: "Garden valve"   # 24 V valve
+    relay2:
+      # A button in Home Assistant that switches the relay on for a moment
+      pulse:
+        name: "Garage door"
+        duration: 500ms        # 100ms to 25.5s
+  # A 12 V blind motor: up and down must never be on together
+  - position: 1
+    controller_id: mainboard
+    # Turning one on turns the other off, and it waits this long in between, 100ms to 25.5s
+    interlock: 500ms
+    relay1:
+      switch:
+        name: "Blind up"
+    relay2:
+      switch:
+        name: "Blind down"
